@@ -7,7 +7,15 @@ import {
   unlockCost,
   MAX_LEVEL,
 } from "./catalog.js";
-import { AIR, FIRE_GAP, MAX_BALLS, SOLID, START_ORE } from "./constants.js";
+import {
+  AIR,
+  CENTER_X,
+  CENTER_Y,
+  FIRE_GAP,
+  MAX_BALLS,
+  SOLID,
+  START_ORE,
+} from "./constants.js";
 import {
   bounceMatter,
   boreCell,
@@ -23,7 +31,7 @@ import {
   tickPoison,
 } from "./effects.js";
 import { isFixed } from "./fixed.js";
-import { createField, materialAt } from "./field.js";
+import { createField, inside, materialAt } from "./field.js";
 import { advance, aimVector, laneOffset, snapAxis } from "./motion.js";
 
 const CRUISE = 2.15;
@@ -44,16 +52,26 @@ export function createGame(seed = 1) {
     marks: new Map(),
     poisons: [],
     poisonKeys: new Set(),
-    cannonX: 480,
-    cannonY: 16,
-    aimX: 480,
-    aimY: 80,
+    cannonX: CENTER_X + 0.5,
+    cannonY: CENTER_Y + 0.5,
+    aimX: CENTER_X + 0.5,
+    aimY: CENTER_Y + 48.5,
     fireWait: 0,
     frame: 0,
     won: false,
     nextId: 1,
-    camera: { x: 320, y: 0, follow: true },
+    camera: { x: CENTER_X - 180, y: CENTER_Y - 120, follow: true },
   };
+}
+
+export function placeLauncher(game, x, y) {
+  const cellX = Math.floor(x);
+  const cellY = Math.floor(y);
+  if (!inside(cellX, cellY) || isFixed(cellX, cellY)) return false;
+  if (materialAt(game.world, cellX, cellY) !== AIR) return false;
+  game.cannonX = cellX + 0.5;
+  game.cannonY = cellY + 0.5;
+  return true;
 }
 
 export function nextBallId(game) {

@@ -4,9 +4,13 @@ Seamshot is a single-player mining toy in this folder. REA is a reverse-engineer
 tool and does not ship a game runtime, so this prototype stays isolated from the
 CLI, MCP server, and analysis providers.
 
-The destructible field is 10,000 by 10,000: **100,000,000** pixels. Fixed
-silhouette pixels are extra. They never move and never break. Balls bounce off
-them, except Tram, which is blocked and stays on its row or column.
+The grid is 10,010 by 10,010. **100,000,000** of those cells are destructible.
+The other 200,100 are fixed silhouette art. They never move and never break.
+Balls bounce off them, except Tram, which is blocked and stays on its row or column.
+
+You start in a dug chamber at the center of the grid, which the camera places
+at the center of the screen. Click any destroyed pixel to move the launcher
+there, aim with the pointer, and hold Space or the right button to shoot.
 
 ## Play
 

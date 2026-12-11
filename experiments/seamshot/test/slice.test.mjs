@@ -4,20 +4,24 @@ import test from "node:test";
 import { BALLS, trackValue } from "../src/catalog.js";
 import {
   AIR,
+  CENTER_X,
+  CENTER_Y,
   GOLDEN,
+  GRID_PIXELS,
   SITES,
   WORLD_H,
   WORLD_PIXELS,
   WORLD_W,
 } from "../src/constants.js";
 import { clearCircle, runChain, seedPoison } from "../src/effects.js";
-import { fixedCount, isFixed } from "../src/fixed.js";
+import { LANE_BLOCK, LANE_BLOCK_V, fixedCount, isFixed } from "../src/fixed.js";
 import { materialAt } from "../src/field.js";
 import { previewEnd } from "../src/motion.js";
 import {
   createGame,
   fire,
   mineAt,
+  placeLauncher,
   spawnDirected,
   step,
   tryRaise,
@@ -33,33 +37,39 @@ function unlockAll(game) {
   }
 }
 
-test("destructible field is 100,000,000 and fixed pixels are extra", () => {
-  assert.equal(WORLD_W * WORLD_H, 100_000_000);
+test("the grid is 10010 squared with 100,000,000 destructible pixels", () => {
+  assert.equal(WORLD_W, 10010);
+  assert.equal(WORLD_H, 10010);
+  assert.equal(WORLD_W * WORLD_H, GRID_PIXELS);
   assert.equal(WORLD_PIXELS, 100_000_000);
-  assert.ok(fixedCount() > 0);
-  assert.ok(WORLD_PIXELS + fixedCount() > WORLD_PIXELS);
+  assert.equal(fixedCount(), GRID_PIXELS - WORLD_PIXELS);
+  assert.equal(fixedCount(), 200_100);
   for (const site of SITES) assert.equal(isFixed(site.x, site.y), false);
 });
 
 test("breakable pixels clear in place and fixed pixels never do", () => {
   const game = createGame(1);
-  const right = materialAt(game.world, 101, 40);
-  mineAt(game, 100, 40);
-  assert.equal(materialAt(game.world, 100, 40), AIR);
-  assert.equal(materialAt(game.world, 101, 40), right);
+  const right = materialAt(game.world, 4963, 5005);
+  mineAt(game, 4962, 5005);
+  assert.equal(materialAt(game.world, 4962, 5005), AIR);
+  assert.equal(materialAt(game.world, 4963, 5005), right);
 
-  const covered = materialAt(game.world, 600, 44);
-  const neighbor = materialAt(game.world, 630, 44);
+  const covered = materialAt(game.world, LANE_BLOCK.x, LANE_BLOCK.y);
+  const neighbor = materialAt(game.world, 5010, 5005);
   assert.notEqual(covered, AIR);
-  assert.equal(isFixed(600, 44), true);
-  mineAt(game, 600, 44);
-  seedPoison(game, 600, 44, { tick: 8, linger: 20, spread: 2 });
-  runChain(game, 600, 44, 2, 6, 2);
-  clearCircle(game, 600, 44, 2);
-  assert.equal(materialAt(game.world, 600, 44), covered);
-  assert.equal(isFixed(600, 44), true);
+  assert.equal(isFixed(LANE_BLOCK.x, LANE_BLOCK.y), true);
+  mineAt(game, LANE_BLOCK.x, LANE_BLOCK.y);
+  seedPoison(game, LANE_BLOCK.x, LANE_BLOCK.y, {
+    tick: 8,
+    linger: 20,
+    spread: 2,
+  });
+  runChain(game, LANE_BLOCK.x, LANE_BLOCK.y, 2, 6, 2);
+  clearCircle(game, LANE_BLOCK.x, LANE_BLOCK.y, 2);
+  assert.equal(materialAt(game.world, LANE_BLOCK.x, LANE_BLOCK.y), covered);
+  assert.equal(isFixed(LANE_BLOCK.x, LANE_BLOCK.y), true);
   assert.equal(game.poisons.length, 0);
-  assert.equal(materialAt(game.world, 630, 44), neighbor);
+  assert.equal(materialAt(game.world, 5010, 5005), neighbor);
 });
 
 test("straight preview is axial and other previews follow the aim", () => {
@@ -76,9 +86,9 @@ test("straight preview is axial and other previews follow the aim", () => {
 
 test("a horizontal straight shot stays on its row and stops at a fixed pixel", () => {
   const game = createGame(1);
-  game.cannonX = 500;
-  game.cannonY = 16.5;
-  assert.equal(fire(game, "tram", 700, 16.5), true);
+  game.cannonX = 5010.5;
+  game.cannonY = LANE_BLOCK.y + 0.5;
+  assert.equal(fire(game, "tram", 5200, LANE_BLOCK.y + 0.5), true);
   const rows = new Set();
   let crossed = false;
   for (let i = 0; i < 40 && game.balls.length > 0; i += 1) {
@@ -86,47 +96,51 @@ test("a horizontal straight shot stays on its row and stops at a fixed pixel", (
       rows.add(Math.floor(ball.y));
       assert.equal(ball.vy, 0);
       assert.notEqual(ball.vx, 0);
-      if (ball.x >= 520) crossed = true;
+      if (ball.x >= LANE_BLOCK.x) crossed = true;
     }
     step(game);
   }
-  assert.deepEqual([...rows], [16]);
+  assert.deepEqual([...rows], [LANE_BLOCK.y]);
   assert.equal(crossed, false);
   assert.equal(game.balls.length, 0);
-  assert.equal(isFixed(520, 16), true);
+  assert.equal(isFixed(LANE_BLOCK.x, LANE_BLOCK.y), true);
 });
 
 test("a vertical straight shot stays on its column", () => {
   const game = createGame(1);
-  game.cannonX = 200.2;
-  game.cannonY = 10;
-  fire(game, "tram", 204, 90);
+  game.cannonX = LANE_BLOCK_V.x + 0.5;
+  game.cannonY = 5008.5;
+  fire(game, "tram", LANE_BLOCK_V.x + 0.5, 5200);
   const cols = new Set();
-  for (let i = 0; i < 30; i += 1) {
+  let crossed = false;
+  for (let i = 0; i < 40 && game.balls.length > 0; i += 1) {
     for (const ball of game.balls) {
       cols.add(Math.floor(ball.x));
       assert.equal(ball.vx, 0);
+      if (ball.y >= LANE_BLOCK_V.y) crossed = true;
     }
     step(game);
   }
-  assert.deepEqual([...cols], [200]);
+  assert.deepEqual([...cols], [LANE_BLOCK_V.x]);
+  assert.equal(crossed, false);
 });
 
 test("the other nine balls launch at the aim angle and bounce off fixed pixels", () => {
   const game = createGame(2);
   unlockAll(game);
-  game.cannonX = 200;
-  game.cannonY = 12;
   for (const ball of BALLS) {
     if (ball.id === "tram") continue;
     game.balls = [];
-    assert.equal(fire(game, ball.id, 250, 36), true);
+    assert.equal(
+      fire(game, ball.id, game.cannonX + 28, game.cannonY + 16),
+      true,
+    );
     const shot = game.balls[0];
     assert.notEqual(shot.vx, 0);
     assert.notEqual(shot.vy, 0);
   }
   game.balls = [];
-  const maul = spawnDirected(game, "maul", 508, 16.5, 2.2, 0.55);
+  const maul = spawnDirected(game, "maul", 5012, 5005.2, 2.4, 0.35);
   let bounced = false;
   for (let i = 0; i < 20; i += 1) {
     step(game);
@@ -135,7 +149,21 @@ test("the other nine balls launch at the aim angle and bounce off fixed pixels",
   assert.equal(bounced, true);
   assert.notEqual(maul.vx, 0);
   assert.notEqual(maul.vy, 0);
-  assert.equal(isFixed(520, 16), true);
+  assert.equal(isFixed(LANE_BLOCK.x, LANE_BLOCK.y), true);
+});
+
+test("the launcher starts at the center and only sits on destroyed pixels", () => {
+  const game = createGame(1);
+  assert.equal(Math.floor(game.cannonX), CENTER_X);
+  assert.equal(Math.floor(game.cannonY), CENTER_Y);
+  assert.equal(materialAt(game.world, CENTER_X, CENTER_Y), AIR);
+  assert.equal(placeLauncher(game, 5000, 5000), true);
+  assert.equal(Math.floor(game.cannonX), 5000);
+  assert.equal(placeLauncher(game, LANE_BLOCK.x, LANE_BLOCK.y), false);
+  assert.equal(placeLauncher(game, 4962, 5005), false);
+  mineAt(game, 4962, 5005);
+  assert.equal(placeLauncher(game, 4962, 5005), true);
+  assert.equal(Math.floor(game.cannonX), 4962);
 });
 
 test("each ball has three tracks and exactly ten purchased levels", () => {

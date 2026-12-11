@@ -1,20 +1,11 @@
 import { snapshot } from "./catalog.js";
-import {
-  AIR,
-  GOLDEN,
-  SKY,
-  SOLID,
-  UPGRADE,
-  WORLD_H,
-  WORLD_W,
-} from "./constants.js";
+import { AIR, GOLDEN, SOLID, UPGRADE, WORLD_H, WORLD_W } from "./constants.js";
 import { isFixed } from "./fixed.js";
 import { materialAt } from "./field.js";
 import { laneOffset, previewEnd, snapAxis } from "./motion.js";
 
 const ZOOM = 3;
 const COLOR = {
-  sky: [18, 22, 34],
   cavity: [28, 24, 34],
   [1]: [214, 176, 122],
   [2]: [156, 116, 78],
@@ -62,7 +53,7 @@ export function frameCamera(game, viewW, viewH) {
     return;
   }
   let focusX = game.cannonX;
-  let focusY = game.cannonY + 36;
+  let focusY = game.cannonY;
   if (game.balls.length > 0) {
     let sumX = 0;
     let sumY = 0;
@@ -73,8 +64,15 @@ export function frameCamera(game, viewW, viewH) {
     focusX = sumX / game.balls.length;
     focusY = sumY / game.balls.length;
   }
-  game.camera.x += (focusX - viewW / 2 - game.camera.x) * 0.14;
-  game.camera.y += (focusY - viewH / 2 - game.camera.y) * 0.14;
+  const targetX = focusX - viewW / 2;
+  const targetY = focusY - viewH / 2;
+  if (game.balls.length === 0) {
+    game.camera.x = targetX;
+    game.camera.y = targetY;
+  } else {
+    game.camera.x += (targetX - game.camera.x) * 0.14;
+    game.camera.y += (targetY - game.camera.y) * 0.14;
+  }
   clampCamera(game, viewW, viewH);
 }
 
@@ -140,7 +138,7 @@ function paintField(ctx, game, view) {
 function cellColor(game, x, y) {
   if (isFixed(x, y)) return tint(game, x, y, COLOR.fixed);
   const mat = materialAt(game.world, x, y);
-  if (mat === AIR) return y < SKY ? COLOR.sky : COLOR.cavity;
+  if (mat === AIR) return COLOR.cavity;
   return tint(game, x, y, COLOR[mat] ?? COLOR.cavity);
 }
 

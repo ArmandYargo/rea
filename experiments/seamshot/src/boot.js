@@ -6,6 +6,7 @@ import { createSound } from "./sound.js";
 import {
   createGame,
   fire,
+  placeLauncher,
   step,
   tryRaise,
   tryUnlock,
@@ -16,7 +17,14 @@ const canvas = globalThis.document.querySelector("#view");
 const panel = globalThis.document.querySelector("#panel");
 const holder = { game: createGame((Math.random() * 0xffffffff) >>> 0) };
 const sound = createSound();
-const pointer = { down: false, x: 0, y: 0, over: false };
+const pointer = {
+  down: false,
+  right: false,
+  press: false,
+  x: 0,
+  y: 0,
+  over: false,
+};
 const keys = new Set();
 let signature = "";
 
@@ -32,15 +40,26 @@ function worldPointer() {
 
 function aim() {
   const game = holder.game;
-  if (!pointer.over) {
+  const point = pointer.over ? worldPointer() : null;
+  if (point && pointer.press) {
+    pointer.press = false;
+    if (placeLauncher(game, point.x, point.y)) {
+      game.aimX = game.cannonX;
+      game.aimY = game.cannonY;
+      return;
+    }
+  }
+  const aimX = point ? point.x : game.cannonX;
+  const aimY = point ? point.y : game.cannonY + 48;
+  const dx = aimX - game.cannonX;
+  const dy = aimY - game.cannonY;
+  if (Math.hypot(dx, dy) > 4) {
+    game.aimX = aimX;
+    game.aimY = aimY;
+  } else if (!pointer.over) {
     game.aimX = game.cannonX;
     game.aimY = game.cannonY + 48;
-    return;
   }
-  const point = worldPointer();
-  game.aimX = point.x;
-  game.aimY = point.y;
-  game.cannonX = Math.max(8, Math.min(WORLD_W - 8, point.x));
 }
 
 function pan() {
@@ -71,7 +90,10 @@ function pan() {
 
 function tryShot() {
   const game = holder.game;
-  if (!pointer.down && !keys.has(" ")) return;
+  const reach = Math.hypot(game.aimX - game.cannonX, game.aimY - game.cannonY);
+  const shooting =
+    keys.has(" ") || pointer.right || (pointer.down && reach > 4);
+  if (!shooting) return;
   if (game.fireWait > 0 || game.won) return;
   const before = game.mined;
   if (!fire(game, game.selected, game.aimX, game.aimY)) return;
@@ -155,17 +177,26 @@ function loop() {
 resize();
 globalThis.addEventListener("resize", resize);
 canvas.addEventListener("pointerdown", (event) => {
-  pointer.down = true;
   pointer.over = true;
   pointer.x = event.offsetX;
   pointer.y = event.offsetY;
+  if (event.button === 2) pointer.right = true;
+  else {
+    pointer.down = true;
+    pointer.press = true;
+  }
 });
-canvas.addEventListener("pointerup", () => {
-  pointer.down = false;
+canvas.addEventListener("pointerup", (event) => {
+  if (event.button === 2) pointer.right = false;
+  else pointer.down = false;
 });
 canvas.addEventListener("pointerleave", () => {
   pointer.down = false;
+  pointer.right = false;
   pointer.over = false;
+});
+canvas.addEventListener("contextmenu", (event) => {
+  event.preventDefault();
 });
 canvas.addEventListener("pointermove", (event) => {
   pointer.over = true;

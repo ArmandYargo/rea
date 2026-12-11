@@ -1,19 +1,19 @@
 import {
   AIR,
   CHUNK,
-  CRUST,
   GOLDEN,
   GOLDEN_BAND,
   HP,
+  PACKED,
   SEAM,
   SITES,
-  SKY,
   SOFT,
   SOLID,
   UPGRADE,
   WORLD_H,
   WORLD_W,
-  PACKED,
+  inSoftShell,
+  inStartRoom,
 } from "./constants.js";
 import { isFixed } from "./fixed.js";
 import { coversObject, objectsTouching, objectCovers } from "./solids.js";
@@ -41,9 +41,11 @@ export function pickGolden(seed) {
     const y =
       GOLDEN_BAND.y0 + Math.floor(rand() * (GOLDEN_BAND.y1 - GOLDEN_BAND.y0));
     const site = SITES.some((entry) => entry.x === x && entry.y === y);
-    if (!site && !objectCovers(x, y) && !isFixed(x, y)) return { x, y };
+    if (!site && !objectCovers(x, y) && !isFixed(x, y) && !inStartRoom(x, y)) {
+      return { x, y };
+    }
   }
-  return { x: 500, y: 190 };
+  return { x: 5000, y: 5100 };
 }
 
 export function inside(x, y) {
@@ -51,10 +53,10 @@ export function inside(x, y) {
 }
 
 function terrainAt(x, y, seed) {
-  if (y < SKY) return AIR;
-  if (y < SKY + CRUST) return SOFT;
+  if (inStartRoom(x, y)) return AIR;
+  if (inSoftShell(x, y)) return SOFT;
   const roll = mix(x, y, seed) / 4294967296;
-  const depth = (y - SKY) / (WORLD_H - SKY);
+  const depth = y / WORLD_H;
   if (roll > 0.9) return SEAM;
   if (depth < 0.25) return roll > 0.45 ? PACKED : SOFT;
   if (depth < 0.6) return roll > 0.42 ? SEAM : PACKED;

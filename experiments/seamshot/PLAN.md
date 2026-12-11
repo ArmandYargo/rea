@@ -2,12 +2,12 @@
 
 ## What this slice plays
 
-- A 100,000,000-pixel destructible field (10,000 by 10,000), generated in chunks
-  as the camera or a ball reaches them.
-- Fixed silhouettes on top of that field: a sky gate, an anvil, a bell, an
-  hourglass totem, a stepped hook, and a three-notch crown. They are original
-  placeholders, they are not part of the 100,000,000 count, and no ball can
-  mine, poison, chain, drill, or delete them.
+- A 10,010 by 10,010 grid. 100,000,000 cells are destructible. The other
+  200,100 are fixed art: a ring and posts around the start, columns, a bell,
+  a wheel, an anvil, and a field of chevron marks. No ball can mine, poison,
+  chain, drill, or delete them.
+- The launcher starts in a dug chamber at the grid center, drawn at the center
+  of the screen. It can be placed on any pixel that is already destroyed.
 - Tram stays on the pixel row or column it was fired along. Fixed pixels and
   destructible shells block that shot. They do not turn it onto the other axis.
 - Maul, Mildew, Skip, Cleave, Auger, Flare, Lodestar, Lacquer, and Lance aim

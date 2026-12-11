@@ -46,7 +46,7 @@ export function renderPanel(game) {
     `<ol class="balls">`,
     BALLS.map((ball) => renderBall(game, ball)).join(""),
     `</ol>`,
-    `<p class="help">Aim with the pointer. Hold to fire. 1–0 select a ball. WASD pans. U unlocks the next ball.</p>`,
+    `<p class="help">Click dug pixels to place the launcher. Aim with the pointer, then hold Space or the right button to shoot. 1–0 selects a ball. WASD pans. U unlocks the next ball.</p>`,
   ].join("");
 }
 
