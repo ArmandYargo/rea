@@ -1,0 +1,91 @@
+:root {
+  color: #f3ead8;
+  background: #14120f;
+  font:
+    15px/1.4 "Avenir Next",
+    "Segoe UI",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  height: 100vh;
+}
+
+#view {
+  width: 100%;
+  height: 100%;
+  background: #12141c;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#panel {
+  overflow: auto;
+  padding: 16px;
+  background: #1d1a16;
+  border-left: 1px solid #3a342c;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-family: Palatino, "Iowan Old Style", serif;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.field,
+.help,
+.detail {
+  color: #cbbfa8;
+}
+
+.win {
+  color: #f0d78c;
+  font-weight: 700;
+}
+
+button {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 7px 8px;
+  text-align: left;
+  color: #f6f0e4;
+  background: #2a261f;
+  border: 1px solid #4a4338;
+  border-radius: 6px;
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+li.on > button:first-child {
+  border-color: #e2c57a;
+}
+
+ol.balls {
+  list-style: none;
+  padding: 0;
+}
+
+@media (max-width: 800px) {
+  #layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 280px;
+  }
+  #panel {
+    border-left: 0;
+    border-top: 1px solid #3a342c;
+  }
+}
