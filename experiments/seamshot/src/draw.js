@@ -6,27 +6,28 @@ import { laneOffset, previewEnd, snapAxis } from "./motion.js";
 
 const ZOOM = 3;
 const COLOR = {
-  cavity: [28, 24, 34],
-  [1]: [214, 176, 122],
-  [2]: [156, 116, 78],
-  [3]: [96, 98, 112],
-  [SOLID]: [72, 76, 86],
-  [UPGRADE]: [86, 196, 176],
-  [GOLDEN]: [244, 208, 96],
-  fixed: [236, 232, 220],
+  dug: [52, 92, 76],
+  dugAlt: [40, 74, 62],
+  [1]: [244, 186, 210],
+  [2]: [196, 170, 232],
+  [3]: [166, 204, 236],
+  [SOLID]: [154, 168, 214],
+  [UPGRADE]: [166, 226, 196],
+  [GOLDEN]: [255, 214, 156],
+  fixed: [236, 226, 250],
 };
 
 const BALL_COLOR = {
-  tram: "#f0d78c",
-  maul: "#e07a4c",
-  mildew: "#7dce6a",
-  skip: "#6ec8e0",
-  cleave: "#d2a4f0",
-  auger: "#d8d2c8",
-  flare: "#f0a0c0",
-  lodestar: "#f2e27a",
-  lacquer: "#9ad0c8",
-  lance: "#c8d4f0",
+  tram: "#ffe7a8",
+  maul: "#ffb4c4",
+  mildew: "#b6ebc4",
+  skip: "#a8d8f4",
+  cleave: "#d8b4f4",
+  auger: "#b7e4dc",
+  flare: "#ffb8dc",
+  lodestar: "#ffe0a4",
+  lacquer: "#c8f0e4",
+  lance: "#c4ccf8",
 };
 
 let pixels = null;
@@ -138,8 +139,12 @@ function paintField(ctx, game, view) {
 function cellColor(game, x, y) {
   if (isFixed(x, y)) return tint(game, x, y, COLOR.fixed);
   const mat = materialAt(game.world, x, y);
-  if (mat === AIR) return COLOR.cavity;
-  return tint(game, x, y, COLOR[mat] ?? COLOR.cavity);
+  if (mat === AIR) return dugColor(x, y);
+  return tint(game, x, y, COLOR[mat] ?? COLOR.dug);
+}
+
+function dugColor(x, y) {
+  return (x + y) % 2 === 0 ? COLOR.dug : COLOR.dugAlt;
 }
 
 function tint(game, x, y, color) {
@@ -159,8 +164,8 @@ function drawPreview(ctx, game) {
   const straight = game.selected === "tram";
   ctx.lineWidth = 0.6;
   ctx.strokeStyle = straight
-    ? "rgba(240, 215, 140, 0.9)"
-    : "rgba(186, 214, 255, 0.8)";
+    ? "rgba(255, 196, 220, 0.95)"
+    : "rgba(186, 214, 255, 0.9)";
   const count = straight ? 1 + (game.levels.tram.extra ?? 0) : 1;
   const aimX = game.aimX ?? game.cannonX;
   const aimY = game.aimY ?? game.cannonY + 40;
@@ -188,7 +193,7 @@ function previewStart(game, straight, axis, index) {
 }
 
 function drawCannon(ctx, game) {
-  ctx.fillStyle = "#d8c7a2";
+  ctx.fillStyle = "#f4c4dc";
   ctx.fillRect(game.cannonX - 4, game.cannonY - 3, 8, 6);
 }
 
